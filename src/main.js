@@ -1,6 +1,6 @@
 import { state } from "./state.js";
 import { restoreState } from "./storage.js";
-import { bindApp, render } from "./router.js";
+import { bindApp, render, initHistory, onPopstate } from "./router.js";
 
 function boot() {
   const app = document.querySelector("#app");
@@ -16,6 +16,10 @@ function boot() {
   if (!restored || !state.candidate) {
     state.screen = "invite";
   }
+
+  // 按当前 screen 重建历史栈，然后挂上浏览器后退/前进的监听
+  initHistory();
+  window.addEventListener("popstate", onPopstate);
 
   render();
 }

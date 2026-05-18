@@ -1,6 +1,6 @@
 import { state, createCandidate, resetState } from "../state.js";
 import { clearStorage } from "../storage.js";
-import { render } from "../router.js";
+import { navigate } from "../router.js";
 
 export function renderInvite(app) {
   app.innerHTML = `
@@ -48,8 +48,7 @@ export function renderInvite(app) {
       String(data.get("name")).trim(),
       String(data.get("email")).trim()
     );
-    state.screen = "brief";
-    render();
+    navigate("brief");
   });
 
   // 预填上次的名字（如果有）

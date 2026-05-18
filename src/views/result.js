@@ -22,6 +22,9 @@ export function renderResult(app) {
 
   app.innerHTML = `
     <main class="app screen">
+      <div class="nav-back-row">
+        <button class="text-button" data-goback type="button">← 上一步</button>
+      </div>
       <section class="result-shell">
         <header class="result-head">
           <div>

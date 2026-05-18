@@ -7,7 +7,7 @@ import {
   recordTrace,
 } from "../state.js";
 import { escapeHtml, shortId, formatTime } from "../utils.js";
-import { render } from "../router.js";
+import { render, navigate } from "../router.js";
 
 const sectionIcons = {
   day1: "1",
@@ -50,6 +50,7 @@ export function renderWorkspace(app) {
     <main class="app workspace">
       <header class="topbar">
         <div>
+          <button class="nav-back-inline" data-goback type="button">← 上一步</button>
           <div class="eyebrow">互看</div>
           <h2>${escapeHtml(teamWindow.teamName)}</h2>
         </div>
@@ -262,8 +263,7 @@ function bindWorkspaceEvents() {
   if (goSelfIntroBtn && !goSelfIntroBtn.disabled) {
     goSelfIntroBtn.addEventListener("click", () => {
       flushViewTrace(state.currentSectionId);
-      state.screen = "selfIntro";
-      render();
+      navigate("selfIntro");
     });
   }
 

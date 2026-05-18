@@ -8,7 +8,7 @@ import {
 import { workValueQuestions, freeExpressionPrompts } from "../data/workValueQuestions.js";
 import { escapeHtml } from "../utils.js";
 import { persistState } from "../storage.js";
-import { render } from "../router.js";
+import { render, navigate, goBack } from "../router.js";
 
 export function renderSelfIntro(app) {
   const answered = workValueAnsweredCount();
@@ -18,6 +18,9 @@ export function renderSelfIntro(app) {
 
   app.innerHTML = `
     <main class="app screen">
+      <div class="nav-back-row">
+        <button class="text-button" data-goback type="button">← 上一步</button>
+      </div>
       <section class="self-intro-shell">
         <header class="self-intro-head">
           <div>
@@ -145,17 +148,15 @@ function bindSelfIntroEvents() {
   });
 
   document.querySelector("#backToWorkspace").addEventListener("click", () => {
-    state.screen = "workspace";
     state.viewedStartedAt = Date.now();
-    render();
+    goBack();
   });
 
   const goBtn = document.querySelector("#goToResult");
   if (goBtn && !goBtn.disabled) {
     goBtn.addEventListener("click", () => {
       state.candidate.submittedAt = new Date().toISOString();
-      state.screen = "result";
-      render();
+      navigate("result");
     });
   }
 }

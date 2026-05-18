@@ -194,6 +194,27 @@ h1 {
 .text-button:hover { text-decoration: underline; }
 .text-button.danger { color: var(--danger); }
 
+/* 每屏左上角的"上一步"返回行——保留在 .screen padding 内部，不破坏布局 */
+.nav-back-row {
+  display: flex;
+  margin-bottom: 12px;
+}
+.nav-back-row .text-button {
+  padding: 0;
+  color: var(--muted);
+}
+.nav-back-row .text-button:hover { color: var(--accent-dark); }
+/* workspace 顶栏内的返回按钮（紧贴 eyebrow 上方） */
+.topbar .nav-back-inline {
+  display: inline-flex;
+  margin-bottom: 4px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+  background: transparent;
+}
+.topbar .nav-back-inline:hover { color: var(--accent-dark); text-decoration: underline; }
+
 .pill {
   display: inline-flex;
   min-height: 28px;

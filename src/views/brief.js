@@ -1,12 +1,15 @@
 import { state, teamWindow, recordTrace } from "../state.js";
 import { escapeHtml } from "../utils.js";
-import { render } from "../router.js";
+import { navigate } from "../router.js";
 
 export function renderBrief(app) {
   app.innerHTML = `
     <main class="app screen center-shell">
       <section class="brief-layout">
         <div class="hero-copy">
+          <div class="nav-back-row">
+            <button class="text-button" data-goback type="button">← 上一步</button>
+          </div>
           <div>
             <div class="eyebrow">这个团队是谁</div>
             <h1>${escapeHtml(teamWindow.teamName)}</h1>
@@ -44,13 +47,12 @@ export function renderBrief(app) {
   `;
 
   app.querySelector("#startWorkspace").addEventListener("click", () => {
-    state.screen = "workspace";
     state.viewedStartedAt = Date.now();
     recordTrace("view", {
       sectionId: state.currentSectionId,
       content: "进入材料，默认打开第一块",
       durationSeconds: 0,
     });
-    render();
+    navigate("workspace");
   });
 }
