@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node（虽然现在没用，未来加构建工具时会用到）
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 日志和临时文件
+*.log
+*.tmp
+
+# 本地环境
+.env
+.env.local
