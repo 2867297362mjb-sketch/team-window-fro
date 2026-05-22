@@ -63,7 +63,7 @@ export function sectionById(sectionId) {
   return teamWindow.sections.find((s) => s.id === sectionId);
 }
 
-/** 阅读完成度：6 个 section 都看过算完成，但实际只有 4 个 section。 */
+/** 阅读完成度：所有 section 都看过算完成（当前 demo 有 4 块）。 */
 export function readingProgress() {
   return state.viewedSections.size / teamWindow.sections.length;
 }
