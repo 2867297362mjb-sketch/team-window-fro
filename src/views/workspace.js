@@ -9,6 +9,13 @@ import {
 import { escapeHtml, shortId, formatTime } from "../utils.js";
 import { render, navigate } from "../router.js";
 
+/* 动效用：标记"这次 render 是因为刚加了 X / 刚解锁了 X"。
+   纯 UI 临时态，不入 state，不进 localStorage；用一次就清。 */
+let pendingNewHighlightId = null;
+let pendingNewNoteId = null;
+let pendingCtaUnlock = false;
+let lastViewedCount = null;
+
 const sectionIcons = {
   day1: "1",
   realProblem: "?",
@@ -33,7 +40,8 @@ function renderParagraphHtml(text, sectionId, paragraphIndex) {
     if (h.start < cursor) continue; // 覆盖重叠：保留先创建的，跳过重叠的部分
     html += escapeHtml(text.slice(cursor, h.start));
     const commentAttr = h.comment ? ` title="${escapeHtml(h.comment)}"` : "";
-    html += `<mark class="hl" data-highlight-id="${h.id}"${commentAttr}>${escapeHtml(
+    const flashClass = h.id === pendingNewHighlightId ? " flash-new" : "";
+    html += `<mark class="hl${flashClass}" data-highlight-id="${h.id}"${commentAttr}>${escapeHtml(
       text.slice(h.start, h.end)
     )}</mark>`;
     cursor = h.end;
@@ -45,6 +53,15 @@ function renderParagraphHtml(text, sectionId, paragraphIndex) {
 export function renderWorkspace(app) {
   const section = currentSection();
   const total = teamWindow.sections.length;
+
+  // 动效：从"还差 X 块" → "全看完"那一帧，给 CTA 加一次性解锁动画
+  const currentCount = state.viewedSections.size;
+  if (lastViewedCount === null) {
+    lastViewedCount = currentCount; // 首次进 workspace 不触发（包括从 localStorage 恢复）
+  } else if (lastViewedCount < total && currentCount >= total) {
+    pendingCtaUnlock = true;
+  }
+  lastViewedCount = currentCount;
 
   app.innerHTML = `
     <main class="app workspace">
@@ -59,7 +76,7 @@ export function renderWorkspace(app) {
           <span class="pill">${escapeHtml(teamWindow.position)}</span>
           <span class="pill">已看 ${state.viewedSections.size}/${total}</span>
         </div>
-        <button class="secondary-button" id="goToSelfIntro" ${
+        <button class="secondary-button${pendingCtaUnlock ? " cta-unlock-play" : ""}" id="goToSelfIntro" ${
           state.viewedSections.size < total ? "disabled" : ""
         }>${state.viewedSections.size < total ? `还有 ${total - state.viewedSections.size} 块未读` : "继续到自我表达"}</button>
       </header>
@@ -153,6 +170,11 @@ export function renderWorkspace(app) {
   `;
 
   bindWorkspaceEvents();
+
+  // 动画类是"贴一次性纸条"——模板渲染完就撕掉，否则下次 re-render 还会再放一遍
+  pendingNewHighlightId = null;
+  pendingNewNoteId = null;
+  pendingCtaUnlock = false;
 }
 
 function renderSectionTab(section) {
@@ -170,8 +192,9 @@ function renderSectionTab(section) {
 }
 
 function renderHighlightCard(highlight) {
+  const isNew = highlight.id === pendingNewHighlightId;
   return `
-    <article class="highlight-card" data-highlight-card-id="${highlight.id}">
+    <article class="highlight-card${isNew ? " card-in" : ""}" data-highlight-card-id="${highlight.id}">
       <header>
         <span class="pill subtle">${escapeHtml(sectionById(highlight.sectionId)?.label || "")}</span>
         <button class="text-button danger" data-delete-highlight="${highlight.id}">删除</button>
@@ -183,8 +206,9 @@ function renderHighlightCard(highlight) {
 }
 
 function renderNoteCard(note) {
+  const isNew = note.id === pendingNewNoteId;
   return `
-    <article class="note-card" data-note-card-id="${note.id}">
+    <article class="note-card${isNew ? " card-in" : ""}" data-note-card-id="${note.id}">
       <header>
         <span class="pill subtle">${escapeHtml(sectionById(note.sectionId)?.label || "自由")}</span>
         <span class="muted">${formatTime(note.createdAt)}</span>
@@ -235,6 +259,7 @@ function bindWorkspaceEvents() {
         createdAt: new Date().toISOString(),
       };
       state.notes.push(note);
+      pendingNewNoteId = note.id;
       recordTrace("note", { content });
       render();
     });
@@ -244,8 +269,17 @@ function bindWorkspaceEvents() {
   document.querySelectorAll("[data-delete-highlight]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const id = btn.dataset.deleteHighlight;
-      state.highlights = state.highlights.filter((h) => h.id !== id);
-      render();
+      const card = btn.closest(".highlight-card");
+      if (card) {
+        card.classList.add("card-leave");
+        setTimeout(() => {
+          state.highlights = state.highlights.filter((h) => h.id !== id);
+          render();
+        }, 240);
+      } else {
+        state.highlights = state.highlights.filter((h) => h.id !== id);
+        render();
+      }
     });
   });
 
@@ -253,8 +287,17 @@ function bindWorkspaceEvents() {
   document.querySelectorAll("[data-delete-note]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const id = btn.dataset.deleteNote;
-      state.notes = state.notes.filter((n) => n.id !== id);
-      render();
+      const card = btn.closest(".note-card");
+      if (card) {
+        card.classList.add("card-leave");
+        setTimeout(() => {
+          state.notes = state.notes.filter((n) => n.id !== id);
+          render();
+        }, 240);
+      } else {
+        state.notes = state.notes.filter((n) => n.id !== id);
+        render();
+      }
     });
   });
 
@@ -399,6 +442,7 @@ function saveHighlight() {
     createdAt: new Date().toISOString(),
   };
   state.highlights.push(highlight);
+  pendingNewHighlightId = highlight.id;
   recordTrace("highlight", {
     sectionId: highlight.sectionId,
     content: comment || `(无批注) ${highlight.text.slice(0, 18)}`,

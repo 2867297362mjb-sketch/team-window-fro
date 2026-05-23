@@ -7,6 +7,7 @@ import { renderSelfIntro } from "./views/selfIntro.js";
 import { renderResult } from "./views/result.js";
 
 let appEl = null;
+let lastRenderedScreen = null;
 
 /** 流程顺序——返回 / 浏览器后退按钮按这个顺序回退。 */
 export const SCREEN_ORDER = ["invite", "brief", "workspace", "selfIntro", "result"];
@@ -75,6 +76,7 @@ export function initHistory() {
 /** 单一入口：根据 state.screen 派发到对应 view，并顺手 persist 一下。 */
 export function render() {
   if (!appEl) return;
+  const screenChanged = lastRenderedScreen !== state.screen;
   switch (state.screen) {
     case "invite":
       renderInvite(appEl);
@@ -94,11 +96,22 @@ export function render() {
     default:
       renderInvite(appEl);
   }
-  // 任何带 data-goback 属性的按钮统一接 goBack（每屏不用各自 bind）
   if (appEl) {
+    // 屏间切换：只在 screen 实际切换时触发 .screen-enter 入场动画，
+    // 屏内 re-render（如加 highlight）不重放，避免视觉抖动
+    if (screenChanged) {
+      const inner = appEl.firstElementChild;
+      if (inner) {
+        inner.classList.remove("screen-enter");
+        void inner.offsetWidth; // 强制 reflow 让 CSS animation 从头开始
+        inner.classList.add("screen-enter");
+      }
+    }
+    // 任何带 data-goback 属性的按钮统一接 goBack（每屏不用各自 bind）
     appEl.querySelectorAll("[data-goback]").forEach((btn) => {
       btn.addEventListener("click", goBack);
     });
   }
+  lastRenderedScreen = state.screen;
   persistState();
 }
