@@ -938,22 +938,32 @@ mark.hl.flash-new::after {
 }
 .workspace .paragraph:hover {
   background: rgba(255, 243, 168, 0.22);
-  transition-delay: 280ms;
+  transition-delay: 180ms;
 }
 .workspace .paragraph:hover::after {
-  content: "拖选可加批注";
+  content: "拖选可加批注 →";
   position: absolute;
-  right: 10px;
-  bottom: -4px;
+  right: 6px;
+  top: 100%;
+  margin-top: 2px;
+  padding: 2px 8px;
   font-size: 11px;
-  color: var(--muted);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border: 1px solid rgba(15, 118, 110, 0.18);
+  border-radius: 10px;
   letter-spacing: 0.02em;
+  white-space: nowrap;
   opacity: 0;
-  animation: paragraph-hint 240ms var(--ease) 280ms forwards;
+  transform: translateY(-3px);
+  animation: paragraph-hint 220ms var(--ease) 180ms forwards;
   pointer-events: none;
+  z-index: 1;
 }
 @keyframes paragraph-hint {
-  to { opacity: 1; }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* 6. CTA 解锁那一刻（"还差 X 块" → 可走的瞬间，一次性） */
